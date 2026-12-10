@@ -1,0 +1,8 @@
+{
+  "name": "@servercraft/shared",
+  "version": "1.0.0",
+  "description": "Shared types, event contracts and utilities for ServerCraft.",
+  "private": true,
+  "author": "Devacharya",
+  "type": "module"
+}

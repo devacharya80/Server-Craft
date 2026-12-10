@@ -1,0 +1,16 @@
+{
+  "name": "server-craft",
+  "version": "1.0.0",
+  "description": "Build real backend applications. Practice real engineering.",
+  "private": true,
+  "author": "Devacharya",
+  "workspaces": [
+    "shared",
+    "services/*",
+    "frontend"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/devacharya80/Server-Craft.git"
+  }
+}
