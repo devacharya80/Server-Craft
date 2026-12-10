@@ -4,6 +4,10 @@
   "description": "Build real backend applications. Practice real engineering.",
   "private": true,
   "author": "Devacharya",
+  "scripts": {
+  "build": "npm run build --workspaces --if-present",
+  "typecheck": "npm run typecheck --workspaces --if-present"
+  },
   "workspaces": [
     "shared",
     "services/*",
@@ -12,5 +16,9 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/devacharya80/Server-Craft.git"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
   }
 }
