@@ -28,16 +28,16 @@ ServerCraft follows a microservices architecture with clearly separated responsi
 
 The initial architecture consists of:
 
-| Component | Responsibility |
-|---|---|
-| API Gateway | Request routing, authentication validation, rate limiting, and WebSocket communication |
-| Auth Service | User authentication, OAuth integration, and account management |
-| Email Service | Asynchronous email processing |
-| Problem Service | Problem metadata, starter files, runtime configurations, and hidden tests |
-| Submission Service | Submission lifecycle, source code, results, and drafts |
-| Runner Service | Isolated application execution and automated evaluation |
-| Frontend | User interface, problem browsing, and browser-based IDE |
-| Shared | Event contracts, common types, messaging abstractions, and infrastructure utilities |
+| Component          | Responsibility                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------- |
+| API Gateway        | Request routing, authentication validation, rate limiting, and WebSocket communication |
+| Auth Service       | User authentication, OAuth integration, and account management                         |
+| Email Service      | Asynchronous email processing                                                          |
+| Problem Service    | Problem metadata, starter files, runtime configurations, and hidden tests              |
+| Submission Service | Submission lifecycle, source code, results, and drafts                                 |
+| Runner Service     | Isolated application execution and automated evaluation                                |
+| Frontend           | User interface, problem browsing, and browser-based IDE                                |
+| Shared             | Event contracts, common types, messaging abstractions, and infrastructure utilities    |
 
 Future phases will introduce an AI Service and Analytics Service.
 
@@ -45,22 +45,22 @@ Services communicate through HTTP for synchronous operations and asynchronous me
 
 ## 4. Technology Stack
 
-| Area | Technology |
-|---|---|
-| Frontend | React, Vite, TypeScript |
-| Code Editor | Monaco Editor |
-| Backend | Node.js, Express, TypeScript |
-| AI Service | Python, FastAPI |
-| Database | PostgreSQL |
-| Message Broker | Apache Kafka initially |
-| Cache and Rate Limiting | Redis |
-| Code Execution | Docker |
-| Authentication | Google OAuth, GitHub OAuth, JWT |
-| Real-Time Communication | WebSockets |
-| Logging | Pino |
-| Instrumentation | OpenTelemetry |
-| CI/CD | GitHub Actions |
-| Local Infrastructure | Docker Compose |
+| Area                    | Technology                      |
+| ----------------------- | ------------------------------- |
+| Frontend                | React, Vite, TypeScript         |
+| Code Editor             | Monaco Editor                   |
+| Backend                 | Node.js, Express, TypeScript    |
+| AI Service              | Python, FastAPI                 |
+| Database                | PostgreSQL                      |
+| Message Broker          | Apache Kafka initially          |
+| Cache and Rate Limiting | Redis                           |
+| Code Execution          | Docker                          |
+| Authentication          | Google OAuth, GitHub OAuth, JWT |
+| Real-Time Communication | WebSockets                      |
+| Logging                 | Pino                            |
+| Instrumentation         | OpenTelemetry                   |
+| CI/CD                   | GitHub Actions                  |
+| Local Infrastructure    | Docker Compose                  |
 
 The messaging layer will use a shared abstraction to allow the underlying broker to be replaced when necessary.
 

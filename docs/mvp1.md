@@ -59,13 +59,13 @@ The following features are intentionally deferred:
 
 MVP 1 supports the following environment:
 
-| Component | Configuration |
-|---|---|
-| Language | Plain JavaScript |
-| Runtime | Node.js |
-| Framework | Express |
-| Execution | Docker |
-| Communication | HTTP |
+| Component     | Configuration    |
+| ------------- | ---------------- |
+| Language      | Plain JavaScript |
+| Runtime       | Node.js          |
+| Framework     | Express          |
+| Execution     | Docker           |
+| Communication | HTTP             |
 
 Each problem will define a runtime manifest containing its stack identifier, runtime version, framework version, entry file, application port, allowed packages, and execution configuration.
 
@@ -108,6 +108,7 @@ Refreshing the browser during execution must not lose the submission status. The
 **Technology:** Node.js, Express, TypeScript.
 
 Responsibilities:
+
 - Single public entry point for frontend requests.
 - Route requests to internal services.
 - Validate access tokens.
@@ -125,6 +126,7 @@ Only the API Gateway will be publicly exposed in the initial architecture.
 **Technology:** Node.js, Express, TypeScript, PostgreSQL.
 
 Responsibilities:
+
 - Google and GitHub OAuth.
 - User registration and account management.
 - Verified-email identity linking.
@@ -141,6 +143,7 @@ Password-based authentication and account deletion are excluded from MVP 1.
 **Technology:** Node.js worker, Kafka.
 
 Responsibilities:
+
 - Consume user registration events.
 - Process welcome emails.
 - Handle email delivery failures.
@@ -153,6 +156,7 @@ During local development, email content can be logged instead of sending actual 
 **Technology:** Node.js, Express, TypeScript, PostgreSQL.
 
 Responsibilities:
+
 - Store problem descriptions and metadata.
 - Manage difficulty levels and tags.
 - Store starter files and stack configurations.
@@ -168,6 +172,7 @@ Hidden tests and private execution configurations must never be exposed through 
 **Technology:** Node.js, Express, TypeScript, PostgreSQL, Kafka.
 
 Responsibilities:
+
 - Receive and validate submitted source code.
 - Verify problem information and test suite versions.
 - Persist submissions and execution results.
@@ -186,6 +191,7 @@ Submission-related data belongs to this service. User activity analytics belong 
 **Technology:** Node.js worker, Docker, Kafka.
 
 Responsibilities:
+
 - Consume submission jobs.
 - Retrieve submitted code and hidden tests through authenticated internal APIs.
 - Read problem runtime manifests.
@@ -207,6 +213,7 @@ For the cloud demonstration, it will run on a separate dedicated VM.
 **Technology:** React, Vite, TypeScript, Monaco Editor.
 
 Responsibilities:
+
 - Home page and public problem browsing.
 - Problem descriptions.
 - Multi-file browser IDE.
@@ -227,6 +234,7 @@ The Analytics Service and AI Service are planned for MVP 2 and will not be imple
 The system will use synchronous HTTP communication and asynchronous Kafka messaging.
 
 **HTTP communication:**
+
 - Frontend to API Gateway.
 - Gateway to internal services.
 - Submission Service to Problem Service.
@@ -237,13 +245,13 @@ Internal service communication must be authenticated.
 
 **Initial Kafka events:**
 
-| Event | Publisher | Consumer |
-|---|---|---|
-| user.registered | Auth Service | Email Service |
-| submission.queued | Submission Service | Runner Service |
-| submission.status | Runner Service | Submission Service, Gateway |
-| submission.result | Runner Service | Submission Service |
-| submission.completed | Submission Service | Gateway |
+| Event                | Publisher          | Consumer                    |
+| -------------------- | ------------------ | --------------------------- |
+| user.registered      | Auth Service       | Email Service               |
+| submission.queued    | Submission Service | Runner Service              |
+| submission.status    | Runner Service     | Submission Service, Gateway |
+| submission.result    | Runner Service     | Submission Service          |
+| submission.completed | Submission Service | Gateway                     |
 
 A future `user.deleted` event is reserved for account deletion and downstream cleanup.
 

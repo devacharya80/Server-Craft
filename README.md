@@ -21,37 +21,37 @@ The focus is on understanding and implementing real backend engineering concepts
 
 ## Technology Stack
 
-| Category | Technologies |
-|---|---|
-| Frontend | React, Vite, TypeScript |
-| Code Editor | Monaco Editor |
-| Backend | Node.js, Express, TypeScript |
-| AI | Python, FastAPI |
-| Database | PostgreSQL |
-| Messaging | Apache Kafka |
-| Cache | Redis |
-| Execution | Docker |
+| Category       | Technologies                    |
+| -------------- | ------------------------------- |
+| Frontend       | React, Vite, TypeScript         |
+| Code Editor    | Monaco Editor                   |
+| Backend        | Node.js, Express, TypeScript    |
+| AI             | Python, FastAPI                 |
+| Database       | PostgreSQL                      |
+| Messaging      | Apache Kafka                    |
+| Cache          | Redis                           |
+| Execution      | Docker                          |
 | Authentication | Google OAuth, GitHub OAuth, JWT |
-| Real-Time | WebSockets |
-| Logging | Pino |
-| Observability | OpenTelemetry |
-| CI/CD | GitHub Actions |
-| Development | Docker Compose |
+| Real-Time      | WebSockets                      |
+| Logging        | Pino                            |
+| Observability  | OpenTelemetry                   |
+| CI/CD          | GitHub Actions                  |
+| Development    | Docker Compose                  |
 
 ## Architecture
 
 ServerCraft follows a microservices architecture with independently managed service responsibilities.
 
-| Service | Responsibility |
-|---|---|
-| API Gateway | Request routing, authentication, rate limiting, WebSockets |
-| Auth Service | Authentication and user management |
-| Email Service | Event-driven email processing |
-| Problem Service | Problem definitions, runtime configurations, hidden tests |
-| Submission Service | Submissions, execution results, drafts |
-| Runner Service | Docker execution and automated evaluation |
-| Frontend | Problem library and browser-based IDE |
-| Shared | Common contracts, types, and infrastructure utilities |
+| Service            | Responsibility                                             |
+| ------------------ | ---------------------------------------------------------- |
+| API Gateway        | Request routing, authentication, rate limiting, WebSockets |
+| Auth Service       | Authentication and user management                         |
+| Email Service      | Event-driven email processing                              |
+| Problem Service    | Problem definitions, runtime configurations, hidden tests  |
+| Submission Service | Submissions, execution results, drafts                     |
+| Runner Service     | Docker execution and automated evaluation                  |
+| Frontend           | Problem library and browser-based IDE                      |
+| Shared             | Common contracts, types, and infrastructure utilities      |
 
 Future development will introduce dedicated AI and Analytics services.
 
@@ -107,7 +107,6 @@ For a better understanding of the project and its implementation:
 - [MVP 1 Specification](docs/mvp1.md) — Initial scope, service responsibilities, workflows, infrastructure, security, and completion criteria.
 
 ## Development Status
-
 
 This project is currently in the planning and initial repository setup stage. Development will proceed incrementally, building and testing individual components before connecting them into the complete platform.
 
