@@ -1,7 +1,6 @@
 import app from "./app.js";
+import { config } from "./config.js";
 
-const PORT: number = 3001;
-
-app.listen(PORT, () => {
-  console.log(`Problem Service is running on port ${PORT}`);
+app.listen(config.port, () => {
+  console.log(`Problem Service is running on port ${config.port}`);
 });
