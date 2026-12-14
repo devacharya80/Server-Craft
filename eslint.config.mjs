@@ -4,7 +4,13 @@ import prettier from "eslint-config-prettier";
 
 export default [
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/coverage/**", "**/build/**"],
+    ignores: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/coverage/**",
+      "**/build/**",
+      "**/src/generated/prisma/**",
+    ],
   },
 
   js.configs.recommended,
