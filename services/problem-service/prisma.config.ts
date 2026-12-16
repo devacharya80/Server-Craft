@@ -13,10 +13,13 @@ if (existsSync(envPath)) {
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
+
   migrations: {
     path: "prisma/migrations",
   },
+
   datasource: {
     url: env.PROBLEM_DATABASE_URL ?? "",
+    shadowDatabaseUrl: env.PROBLEM_SHADOW_DATABASE_URL,
   },
 });
