@@ -6,3 +6,103 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+
+  @@map("difficulty")
+}
+
+enum ProblemStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+
+  @@map("problem_status")
+}
+
+enum Runtime {
+  NODEJS
+
+  @@map("runtime")
+}
+
+model Problem {
+  id          String        @id @default(uuid()) @db.Uuid
+  number      Int           @unique @default(autoincrement())
+  slug        String        @unique
+  title       String
+  difficulty  Difficulty
+  status      ProblemStatus @default(DRAFT)
+  topics      String[]      @default([])
+  description String        @db.Text
+  examples    Json          @db.JsonB
+  constraints String[]      @default([])
+
+  starterFiles    StarterFile[]
+  runtimeManifest RuntimeManifest?
+  testSuites      TestSuite[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([status, difficulty])
+  @@map("problems")
+}
+
+model StarterFile {
+  id         String  @id @default(uuid()) @db.Uuid
+  problemId  String  @map("problem_id") @db.Uuid
+  path       String
+  content    String  @db.Text
+  isReadOnly Boolean @default(false) @map("is_read_only")
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([problemId, path])
+  @@map("starter_files")
+}
+
+model RuntimeManifest {
+  id                 String   @id @default(uuid()) @db.Uuid
+  problemId          String   @unique @map("problem_id") @db.Uuid
+  stack              String
+  runtime            Runtime
+  runtimeVersion     String   @map("runtime_version")
+  framework          String
+  frameworkVersion   String   @map("framework_version")
+  allowedPackages    String[] @default([]) @map("allowed_packages")
+  entryPoint         String   @map("entry_point")
+  port               Int
+  startupTimeoutMs   Int      @map("startup_timeout_ms")
+  executionTimeoutMs Int      @map("execution_timeout_ms")
+  memoryLimitMb      Int      @map("memory_limit_mb")
+  cpuLimit           Float    @map("cpu_limit")
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("runtime_manifests")
+}
+
+model TestSuite {
+  id              String @id @default(uuid()) @db.Uuid
+  problemId       String @map("problem_id") @db.Uuid
+  version         Int
+  testCases       Json   @map("test_cases") @db.JsonB
+  runtimeSnapshot Json   @map("runtime_snapshot") @db.JsonB
+
+  problem Problem @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([problemId, version])
+  @@map("test_suites")
+}
