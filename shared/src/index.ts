@@ -26,3 +26,12 @@ export {
   type TestCase,
   type TestSuite,
 } from "./contracts/test-suite.contract.js";
+
+export {
+  exampleResponseSchema,
+  problemExampleSchema,
+  problemExamplesSchema,
+  type ExampleResponse,
+  type ProblemExample,
+  type ProblemExamples,
+} from "./contracts/example.contract.js";
