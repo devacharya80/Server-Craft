@@ -1,3 +1,28 @@
 export const SHARED_VERSION = "1.0.0";
 
 export { runtimeManifestSchema, type RuntimeManifest } from "./contracts/runtime.contract.js";
+
+export {
+  httpMethodSchema,
+  httpRequestSchema,
+  type HttpMethod,
+  type HttpRequest,
+} from "./contracts/http.contract.js";
+
+export {
+  typeMatcherSchema,
+  bodyMatcherSchema,
+  type TypeMatcher,
+  type BodyMatcher,
+} from "./contracts/body-matcher.contract.js";
+
+export {
+  variableNameSchema,
+  jsonPointerSchema,
+  testExpectationSchema,
+  testCaseSchema,
+  testSuiteSchema,
+  type TestExpectation,
+  type TestCase,
+  type TestSuite,
+} from "./contracts/test-suite.contract.js";
