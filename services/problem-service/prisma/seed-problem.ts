@@ -117,12 +117,99 @@ async function syncStarterFiles(
   }
 }
 
-export async function seedProblem(input: unknown) {
-  const problem = problemSeedSchema.parse(input);
+async function syncRuntimeManifest(
+  tx: Prisma.TransactionClient,
+  problemId: string,
+  manifest: ProblemSeed["runtimeManifest"],
+): Promise<void> {
+  const existingManifest = await tx.runtimeManifest.findUnique({
+    where: {
+      problemId: problemId,
+    },
+  });
+  if (!existingManifest) {
+    await tx.runtimeManifest.create({
+      data: {
+        ...manifest,
+        problem: {
+          connect: { id: problemId },
+        },
+      },
+    });
+    return;
+  }
+  const {
+    id: _id,
+    problemId: _problemId,
+    createdAt: _createdAt,
+    updatedAt: _updatedAt,
+    ...existingConfig
+  } = existingManifest;
 
+  if (isDeepStrictEqual(existingConfig, manifest)) {
+    return;
+  }
+
+  await tx.runtimeManifest.update({
+    where: {
+      problemId: problemId,
+    },
+    data: manifest,
+  });
+}
+
+async function persistTestSuite(
+  tx: Prisma.TransactionClient,
+  problemId: string,
+  testSuite: ProblemSeed["testSuite"],
+  manifest: ProblemSeed["runtimeManifest"],
+): Promise<void> {
+  const existingTestSuite = await tx.testSuite.findFirst({
+    where: {
+      problemId,
+    },
+    orderBy: {
+      version: "desc",
+    },
+  });
+
+  if (
+    existingTestSuite &&
+    isDeepStrictEqual(existingTestSuite.testCases, testSuite) &&
+    isDeepStrictEqual(existingTestSuite.runtimeSnapshot, manifest)
+  ) {
+    return;
+  }
+
+  const nextVersion = (existingTestSuite?.version ?? 0) + 1;
+
+  await tx.testSuite.create({
+    data: {
+      problemId,
+      version: nextVersion,
+      testCases: testSuite,
+      runtimeSnapshot: manifest,
+    },
+  });
+}
+
+export const seedProblem = async (input: unknown) => {
+  const problem = problemSeedSchema.parse(input);
   return prisma.$transaction(async (tx) => {
     const savedProblem = await persistProblem(tx, problem);
     await syncStarterFiles(tx, savedProblem.id, problem.starterFiles);
-    return savedProblem;
+    await syncRuntimeManifest(tx, savedProblem.id, problem.runtimeManifest);
+    await persistTestSuite(tx, savedProblem.id, problem.testSuite, problem.runtimeManifest);
+    if (savedProblem.status === "PUBLISHED") {
+      return savedProblem;
+    }
+    return tx.problem.update({
+      where: {
+        id: savedProblem.id,
+      },
+      data: {
+        status: "PUBLISHED",
+      },
+    });
   });
-}
+};

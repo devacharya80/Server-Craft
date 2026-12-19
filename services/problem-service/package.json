@@ -11,7 +11,9 @@
     "build": "tsc -p tsconfig.json",
     "start": "node --env-file=../../.env dist/main.js",
     "pretypecheck": "npm run db:generate",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && npm run typecheck:seed",
+    "db:seed": "prisma db seed",
+    "typecheck:seed": "tsc -p tsconfig.seed.json"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
