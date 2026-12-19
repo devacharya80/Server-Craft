@@ -113,3 +113,47 @@ This project is currently in the planning and initial repository setup stage. De
 ## Project Philosophy
 
 **Learn backend engineering by building real backend applications, not just solving isolated coding problems.**
+
+## Database Setup and Problem Seeding
+
+Start the development infrastructure:
+
+```bash
+docker compose up -d
+```
+
+Install workspace dependencies:
+
+```bash
+npm ci
+```
+
+Configure the root `.env` file using `.env.example`.
+
+Build the shared package:
+
+```bash
+npm run build -w @servercraft/shared
+```
+
+Apply Problem Service migrations:
+
+```bash
+cd services/problem-service
+npx prisma migrate deploy
+npm run db:generate
+cd ../..
+```
+
+Seed the initial problems:
+
+```bash
+npm run db:seed -w @servercraft/problem-service
+```
+
+The seed process validates problem definitions, synchronizes
+starter files and runtime manifests, and creates immutable
+test suite versions when execution configuration changes.
+
+Running an unchanged seed repeatedly does not modify
+existing problem records.
