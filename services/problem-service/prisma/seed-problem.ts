@@ -195,21 +195,24 @@ async function persistTestSuite(
 
 export const seedProblem = async (input: unknown) => {
   const problem = problemSeedSchema.parse(input);
-  return prisma.$transaction(async (tx) => {
-    const savedProblem = await persistProblem(tx, problem);
-    await syncStarterFiles(tx, savedProblem.id, problem.starterFiles);
-    await syncRuntimeManifest(tx, savedProblem.id, problem.runtimeManifest);
-    await persistTestSuite(tx, savedProblem.id, problem.testSuite, problem.runtimeManifest);
-    if (savedProblem.status === "PUBLISHED") {
-      return savedProblem;
-    }
-    return tx.problem.update({
-      where: {
-        id: savedProblem.id,
-      },
-      data: {
-        status: "PUBLISHED",
-      },
-    });
-  });
+  return prisma.$transaction(
+    async (tx) => {
+      const savedProblem = await persistProblem(tx, problem);
+      await syncStarterFiles(tx, savedProblem.id, problem.starterFiles);
+      await syncRuntimeManifest(tx, savedProblem.id, problem.runtimeManifest);
+      await persistTestSuite(tx, savedProblem.id, problem.testSuite, problem.runtimeManifest);
+      if (savedProblem.status === "PUBLISHED") {
+        return savedProblem;
+      }
+      return tx.problem.update({
+        where: {
+          id: savedProblem.id,
+        },
+        data: {
+          status: "PUBLISHED",
+        },
+      });
+    },
+    { isolationLevel: "Serializable" },
+  );
 };
