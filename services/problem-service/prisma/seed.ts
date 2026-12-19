@@ -3,7 +3,9 @@ import { seedProblem } from "./seed-problem.js";
 
 import { problemSeedSchema, type ProblemSeedInput } from "./seed.schema.js";
 
-const problemDefinitions: ProblemSeedInput[] = [];
+import { crudProblem } from "./seed-data/problems.js";
+
+const problemDefinitions: ProblemSeedInput[] = [crudProblem];
 
 async function main(): Promise<void> {
   const problems = problemSeedSchema.array().parse(problemDefinitions);
