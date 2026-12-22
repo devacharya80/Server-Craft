@@ -35,3 +35,22 @@ export {
   type ProblemExample,
   type ProblemExamples,
 } from "./contracts/example.contract.js";
+
+export {
+  errorCodeSchema,
+  errorDetailSchema,
+  errorResponseSchema,
+  type ErrorCode,
+  type ErrorDetail,
+  type ErrorResponse,
+} from "./contracts/error.contract.js";
+
+export { AppError } from "./errors/app.error.js";
+
+export {
+  ValidationError,
+  NotFoundError,
+  UnauthorizedError,
+  ForbiddenError,
+  ConflictError,
+} from "./errors/http.error.js";
