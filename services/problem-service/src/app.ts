@@ -1,7 +1,12 @@
 import express from "express";
 import { prisma } from "./db.js";
 
+import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
+import { errorMiddleware } from "./middlewares/error.middleware.js";
+import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
+
 const app = express();
+app.use(requestIdMiddleware);
 
 app.disable("x-powered-by");
 
@@ -27,5 +32,8 @@ app.get("/ready", async (_req, res) => {
     });
   }
 });
+
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
 
 export default app;
