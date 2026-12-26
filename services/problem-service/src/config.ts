@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { createLogger } from "@servercraft/shared/logger";
 
 const envSchema = z.object({
   PROBLEM_SERVICE_PORT: z.coerce.number().int().min(1).max(65535),
@@ -14,16 +15,23 @@ const envSchema = z.object({
     .refine((url) => url.startsWith("postgresql://") || url.startsWith("postgres://"), {
       message: "Must be a PostgreSQL connection URL",
     }),
+
+  PROBLEM_SERVICE_LOG_LEVEL: z
+    .enum(["trace", "debug", "info", "warn", "error", "fatal", "silent"])
+    .default("info"),
 });
 
 const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
-  console.error("Invalid Problem Service configuration:");
+  const startupLogger = createLogger("problem-service");
 
-  for (const issue of result.error.issues) {
-    console.error(`${issue.path.join(".")}: ${issue.message}`);
-  }
+  const issues = result.error.issues.map((issue) => ({
+    field: issue.path.join("."),
+    code: issue.code,
+  }));
+
+  startupLogger.fatal({ issues }, "Invalid Problem Service configuration");
 
   process.exit(1);
 }
@@ -33,4 +41,5 @@ export const config = Object.freeze({
   host: result.data.PROBLEM_SERVICE_HOST,
   nodeEnv: result.data.NODE_ENV,
   databaseUrl: result.data.PROBLEM_DATABASE_URL,
+  logLevel: result.data.PROBLEM_SERVICE_LOG_LEVEL,
 });
