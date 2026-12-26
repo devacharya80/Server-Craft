@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./logger": {
+      "types": "./dist/observability/logger.d.ts",
+      "import": "./dist/observability/logger.js"
     }
   },
   "scripts": {
@@ -20,6 +24,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "pino": "^10.4.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
