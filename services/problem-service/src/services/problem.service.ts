@@ -1,19 +1,28 @@
-import { ValidationError } from "@servercraft/shared";
+import {
+  ValidationError,
+  NotFoundError,
+  problemExamplesSchema,
+  runtimeManifestSchema,
+} from "@servercraft/shared";
 
 import { prisma } from "../db.js";
 
 import type { Prisma } from "../generated/prisma/client.js";
 import type { ProblemListQuery } from "../schema/problem.schema.js";
-import type { ProblemListResponse } from "../types/problem.types.js";
+import type { ProblemListResponse, ProblemDetailResponse } from "../types/problem.types.js";
 
+// Public runtime manifest validation schema
+const publicRuntimeManifestSchema = runtimeManifestSchema.pick({
+  stack: true,
+  allowedPackages: true,
+});
+
+// Retrieve published problems with pagination and filtering
 export async function listProblems(query: ProblemListQuery): Promise<ProblemListResponse> {
-  // 1. Extract validated query parameters
   const { page, limit, difficulty } = query;
 
-  // 2. Calculate pagination offset
   const skip = (page - 1) * limit;
 
-  // 3. Prevent excessively large offsets
   if (!Number.isSafeInteger(skip) || skip > 2_147_483_647) {
     throw new ValidationError("Invalid query parameters", [
       {
@@ -23,17 +32,14 @@ export async function listProblems(query: ProblemListQuery): Promise<ProblemList
     ]);
   }
 
-  // 4. Build the database filter
   const where: Prisma.ProblemWhereInput = {
     status: "PUBLISHED",
   };
 
-  // 5. Apply optional difficulty filtering
   if (difficulty) {
     where.difficulty = difficulty;
   }
 
-  // 6. Retrieve problems and total count using the same snapshot
   const [problems, total] = await prisma.$transaction(
     [
       prisma.problem.findMany({
@@ -61,12 +67,10 @@ export async function listProblems(query: ProblemListQuery): Promise<ProblemList
     },
   );
 
-  // 7. Calculate pagination metadata
   const totalPages = Math.ceil(total / limit);
   const hasNextPage = page < totalPages;
   const hasPreviousPage = page > 1;
 
-  // 8. Return the structured response
   return {
     data: problems,
     pagination: {
@@ -76,6 +80,82 @@ export async function listProblems(query: ProblemListQuery): Promise<ProblemList
       totalPages,
       hasNextPage,
       hasPreviousPage,
+    },
+  };
+}
+
+// Retrieve a single published problem by slug
+export async function getProblemBySlug(slug: string): Promise<ProblemDetailResponse> {
+  const problem = await prisma.problem.findUnique({
+    where: {
+      slug,
+      status: "PUBLISHED",
+    },
+
+    select: {
+      number: true,
+      slug: true,
+      title: true,
+      description: true,
+      topics: true,
+      difficulty: true,
+      examples: true,
+      constraints: true,
+
+      starterFiles: {
+        select: {
+          path: true,
+          content: true,
+          isReadOnly: true,
+        },
+        orderBy: {
+          path: "asc",
+        },
+      },
+
+      runtimeManifest: {
+        select: {
+          stack: true,
+          allowedPackages: true,
+        },
+      },
+    },
+  });
+
+  // Handle missing, draft and archived problems
+  if (!problem) {
+    throw new NotFoundError("Problem not found");
+  }
+
+  // Ensure the published problem has a runtime manifest
+  if (!problem.runtimeManifest) {
+    throw new Error("Published problem is missing its runtime manifest");
+  }
+
+  // Validate stored JSON against shared contracts
+  const examples = problemExamplesSchema.parse(problem.examples);
+
+  const runtimeManifest = publicRuntimeManifestSchema.parse(problem.runtimeManifest);
+
+  // Explicitly construct the public response
+  return {
+    data: {
+      number: problem.number,
+      slug: problem.slug,
+      title: problem.title,
+      description: problem.description,
+      difficulty: problem.difficulty,
+      topics: problem.topics,
+      constraints: problem.constraints,
+      examples,
+
+      starterFiles: problem.starterFiles.map((file) => ({
+        path: file.path,
+        content: file.content,
+        isReadOnly: file.isReadOnly,
+      })),
+
+      runtimeManifest,
     },
   };
 }
