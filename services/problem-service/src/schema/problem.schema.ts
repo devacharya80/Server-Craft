@@ -12,6 +12,16 @@ export const problemIdParamsSchema = z.strictObject({
   }),
 });
 
+export const problemListQuerySchema = z.strictObject({
+  page: z.coerce.number().int().min(1).default(1),
+
+  limit: z.coerce.number().int().min(1).max(100).default(10),
+
+  difficulty: z.enum(["EASY", "MEDIUM", "HARD"]).optional(),
+});
+
+export type ProblemListQuery = z.infer<typeof problemListQuerySchema>;
+
 export type ProblemSlugParams = z.infer<typeof problemSlugParamsSchema>;
 
 export type ProblemIdParams = z.infer<typeof problemIdParamsSchema>;

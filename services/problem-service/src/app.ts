@@ -5,6 +5,8 @@ import { requestIdMiddleware } from "./middlewares/request-id.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 
+import problemRoutes from "./routes/problem.routes.js";
+
 const app = express();
 app.use(requestIdMiddleware);
 
@@ -32,6 +34,8 @@ app.get("/ready", async (_req, res) => {
     });
   }
 });
+
+app.use("/problems", problemRoutes);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);
