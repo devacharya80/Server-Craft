@@ -1,3 +1,4 @@
+import { logger } from "../src/logger.js";
 import { prisma } from "../src/db.js";
 import { seedProblem } from "./seed-problem.js";
 
@@ -10,23 +11,26 @@ const problemDefinitions: ProblemSeedInput[] = [crudProblem];
 async function main(): Promise<void> {
   const problems = problemSeedSchema.array().parse(problemDefinitions);
 
-  console.log(`Seeding ${problems.length} problem(s)...`);
+  logger.info({ count: problems.length }, "Seeding problems");
 
   await prisma.$queryRaw`SELECT 1`;
 
   for (const problem of problems) {
     const savedProblem = await seedProblem(problem);
 
-    console.log(`Seeded: ${savedProblem.slug}`);
+    logger.info({ slug: savedProblem.slug }, "Problem seeded");
   }
 
-  console.log("Seeding completed successfully.");
+  logger.info("Seeding completed successfully");
 }
 
 try {
   await main();
 } catch (error) {
-  console.error("Problem seeding failed:", error);
+  logger.error(
+    { errorName: error instanceof Error ? error.name : "UnknownError" },
+    "Problem seeding failed",
+  );
   process.exitCode = 1;
 } finally {
   await prisma.$disconnect();

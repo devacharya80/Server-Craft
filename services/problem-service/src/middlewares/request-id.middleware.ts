@@ -1,17 +1,20 @@
 import { randomUUID } from "node:crypto";
-
 import type { Request, Response, NextFunction } from "express";
 
-export function requestIdMiddleware(_req: Request, res: Response, next: NextFunction): void {
-  // 1. Generate a request ID
-  const requestId: string = randomUUID();
+// W3C traceparent v00: version-traceId-parentId-flags.
+const traceParent = /^00-([0-9a-f]{32})-([0-9a-f]{16})-[0-9a-f]{2}$/;
 
-  // 2. Store it in res.locals
+function readTraceId(header: string | undefined): string | undefined {
+  const match = header && traceParent.exec(header);
+  if (!match || match[1] === "0".repeat(32) || match[2] === "0".repeat(16)) {
+    return undefined;
+  }
+  return match[1];
+}
+
+export function requestIdMiddleware(req: Request, res: Response, next: NextFunction): void {
+  const requestId = readTraceId(req.get("traceparent")) ?? randomUUID();
   res.locals.requestId = requestId;
-
-  // 3. Set the response header
   res.setHeader("X-Request-Id", requestId);
-
-  // 4. Continue to the next middleware
   next();
 }
