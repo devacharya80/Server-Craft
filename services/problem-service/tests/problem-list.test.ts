@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import request from "supertest";
 
 import { errorResponseSchema } from "@servercraft/shared";
+import { logger } from "../src/logger.js";
 
 import app from "../src/app.js";
 
@@ -39,10 +40,6 @@ const mockProblem: ProblemListItem = {
 
 beforeEach(() => {
   vi.resetAllMocks();
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
 });
 
 describe("GET /problems", () => {
@@ -388,7 +385,6 @@ describe("GET /problems", () => {
   // Test 13: Unexpected database failure
   it("returns a safe 500 response when the database fails", async () => {
     // Arrange
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     mocks.findMany.mockRejectedValue(new Error("Internal database connection failed"));
 
@@ -412,6 +408,13 @@ describe("GET /problems", () => {
 
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
 
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: response.headers["x-request-id"],
+        errorName: "Error",
+        statusCode: 500,
+      }),
+      "Unexpected request error",
+    );
   });
 });

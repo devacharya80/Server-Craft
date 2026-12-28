@@ -1,19 +1,15 @@
 import express from "express";
 import request from "supertest";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 
 import { errorResponseSchema } from "@servercraft/shared";
+import { logger } from "../src/logger.js";
 
 import { requestIdMiddleware } from "../src/middlewares/request-id.middleware.js";
 import { errorMiddleware } from "../src/middlewares/error.middleware.js";
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
-
 describe("Global error middleware", () => {
   it("returns a safe 500 response for unexpected errors", async () => {
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
     const app = express();
     app.use(requestIdMiddleware);
     app.get("/error", async () => {
@@ -30,10 +26,13 @@ describe("Global error middleware", () => {
     expect(response.text).not.toContain("Internal database connection failed");
     const result = errorResponseSchema.safeParse(response.body);
     expect(result.success).toBe(true);
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
-    expect(consoleSpy).toHaveBeenCalledWith("Unexpected error", {
-      requestId: response.headers["x-request-id"],
-      name: "Error",
-    });
+    expect(logger.error).toHaveBeenCalledWith(
+      expect.objectContaining({
+        requestId: response.headers["x-request-id"],
+        errorName: "Error",
+        statusCode: 500,
+      }),
+      "Unexpected request error",
+    );
   });
 });

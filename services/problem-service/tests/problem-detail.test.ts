@@ -1,7 +1,8 @@
-import { describe, it, vi, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, vi, expect, beforeEach } from "vitest";
 import request from "supertest";
 
 import { errorResponseSchema } from "@servercraft/shared";
+import { logger } from "../src/logger.js";
 
 import app from "../src/app.js";
 
@@ -21,9 +22,16 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+function expectErrorLogged(requestId: string, errorName: string): void {
+  expect(logger.error).toHaveBeenCalledWith(
+    expect.objectContaining({
+      requestId,
+      errorName,
+      statusCode: 500,
+    }),
+    "Unexpected request error",
+  );
+}
 
 const mockProblem = {
   number: 1,
@@ -195,7 +203,6 @@ describe("GET /problems/:slug", () => {
 
   it("returns 500 when the runtime manifest is missing", async () => {
     // Arrange
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     mocks.findUnique.mockResolvedValue({
       ...mockProblem,
@@ -218,12 +225,11 @@ describe("GET /problems/:slug", () => {
 
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
 
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
+    expectErrorLogged(response.headers["x-request-id"], "Error");
   });
 
   it("returns 500 when stored examples are invalid", async () => {
     // Arrange
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     mocks.findUnique.mockResolvedValue({
       ...mockProblem,
@@ -259,12 +265,11 @@ describe("GET /problems/:slug", () => {
 
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
 
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
+    expectErrorLogged(response.headers["x-request-id"], "ZodError");
   });
 
   it("returns 500 when stored runtime configuration is invalid", async () => {
     // Arrange
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     mocks.findUnique.mockResolvedValue({
       ...mockProblem,
@@ -292,12 +297,11 @@ describe("GET /problems/:slug", () => {
 
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
 
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
+    expectErrorLogged(response.headers["x-request-id"], "ZodError");
   });
 
   it("returns a safe 500 response when the database fails", async () => {
     // Arrange
-    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
     mocks.findUnique.mockRejectedValue(new Error("Internal database connection failed"));
 
@@ -319,6 +323,6 @@ describe("GET /problems/:slug", () => {
 
     expect(errorResponseSchema.safeParse(response.body).success).toBe(true);
 
-    expect(consoleSpy).toHaveBeenCalledTimes(1);
+    expectErrorLogged(response.headers["x-request-id"], "Error");
   });
 });
