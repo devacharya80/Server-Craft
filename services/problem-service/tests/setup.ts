@@ -11,3 +11,10 @@ vi.mock("../src/logger.js", () => ({
     fatal: vi.fn(),
   },
 }));
+
+// Mock the service configuration
+vi.mock("../src/config.js", () => ({
+  config: {
+    internalServiceSecret: "a".repeat(64),
+  },
+}));

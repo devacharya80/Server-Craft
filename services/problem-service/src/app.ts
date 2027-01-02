@@ -8,6 +8,7 @@ import { requestLoggerMiddleware, setRouteName } from "./middlewares/request-log
 
 import { notFoundMiddleware } from "./middlewares/not-found.middleware.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
+import { internalAuthMiddleware } from "./middlewares/internal-auth-middleware.js";
 
 import problemRoutes from "./routes/problem.routes.js";
 
@@ -46,6 +47,7 @@ app.get("/ready", setRouteName("/ready"), async (_req, res) => {
 
 // Public problem routes
 app.use("/problems", problemRoutes);
+app.use("/internal", internalAuthMiddleware);
 
 // Error handling
 app.use(notFoundMiddleware);

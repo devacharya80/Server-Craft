@@ -54,3 +54,5 @@ export {
   ForbiddenError,
   ConflictError,
 } from "./errors/http.error.js";
+
+export { INTERNAL_SERVICE_SECRET_HEADER } from "./constants/internal-auth.js";

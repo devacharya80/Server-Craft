@@ -19,6 +19,10 @@ const envSchema = z.object({
   PROBLEM_SERVICE_LOG_LEVEL: z
     .enum(["trace", "debug", "info", "warn", "error", "fatal", "silent"])
     .default("info"),
+
+  INTERNAL_SERVICE_SECRET: z.string().regex(/^[a-f0-9]{64}$/, {
+    message: "Must be a 64-character hexadecimal secret",
+  }),
 });
 
 const result = envSchema.safeParse(process.env);
@@ -42,4 +46,5 @@ export const config = Object.freeze({
   nodeEnv: result.data.NODE_ENV,
   databaseUrl: result.data.PROBLEM_DATABASE_URL,
   logLevel: result.data.PROBLEM_SERVICE_LOG_LEVEL,
+  internalServiceSecret: result.data.INTERNAL_SERVICE_SECRET,
 });
